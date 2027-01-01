@@ -1,0 +1,28 @@
+---
+title: Upload a track
+---
+
+import Example from '@site/src/components/Example';
+import source from '!!raw-loader!@site/../examples/upload-track/main.go';
+
+# Upload a track
+
+Uploads an audio file as a new private track, with optional cover art.
+
+```bash
+export SOUNDCLOUD_CLIENT_ID=... SOUNDCLOUD_ACCESS_TOKEN=...
+go run ./examples/upload-track -audio night-bus.wav -cover cover.jpg -title "Night Bus"
+```
+
+<Example path="examples/upload-track/main.go" source={source} />
+
+## Notes
+
+- **Cover art is optional.** A nil `*v1.FileUpdate` means no artwork. Passing
+  it to `Create` sends it in the same request, so there's no second call.
+- **`Downloadable` is a pointer** so an explicit `false` is sent rather than
+  left to SoundCloud's default.
+- **The whole upload is held in memory** while the request is built, so a
+  large WAV costs its own size in RAM. See [Tracks](../reference/tracks.md#uploading).
+- **Give it a long deadline.** The example uses `context.Background()` for
+  brevity. In real code, use `context.WithTimeout` sized for your largest file.

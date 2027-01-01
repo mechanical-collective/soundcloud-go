@@ -1,0 +1,30 @@
+---
+title: Keep a token fresh
+---
+
+import Example from '@site/src/components/Example';
+import source from '!!raw-loader!@site/../examples/refresh-token/main.go';
+
+# Keep a token fresh
+
+Signs in once, stores the token in a file, and refreshes it when it's close
+to expiring, so later runs never open a browser.
+
+```bash
+export SOUNDCLOUD_CLIENT_ID=... SOUNDCLOUD_CLIENT_SECRET=...
+go run ./examples/refresh-token -store token.json
+```
+
+<Example path="examples/refresh-token/main.go" source={source} />
+
+## Notes
+
+- **Store the refresh token you get back, not the one you sent.** SoundCloud
+  can rotate it on every refresh, and the old one then stops working.
+- **`invalid_grant` means sign in again.** The refresh token was revoked or
+  already used. `*auth.TokenError` exposes the OAuth code so you can detect
+  this without parsing messages.
+- **The file is a credential.** It's written with mode `0600`. Keep it out
+  of version control.
+
+See [Authentication](../authentication.md#refreshing).

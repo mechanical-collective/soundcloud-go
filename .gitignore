@@ -1,0 +1,7 @@
+.direnv/
+.env
+# written by examples/refresh-token; it is a credential
+token.json
+coverage.out
+coverage.html
+.task/

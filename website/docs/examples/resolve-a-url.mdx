@@ -1,0 +1,22 @@
+---
+title: Resolve a URL
+---
+
+import Example from '@site/src/components/Example';
+import source from '!!raw-loader!@site/../examples/resolve/main.go';
+
+# Resolve a URL
+
+Takes a link someone pasted, works out what it points at, and fetches it.
+
+```bash
+go run ./examples/resolve https://soundcloud.com/artist/track-name
+```
+
+<Example path="examples/resolve/main.go" source={source} />
+
+## Notes
+
+`Resolve` returns the API URL without fetching it, so you can branch on the
+kind of resource before spending a request. The last path segment is the
+numeric ID that `Get` takes. See [Resolver](../reference/resolver.md).

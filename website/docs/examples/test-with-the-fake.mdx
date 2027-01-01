@@ -1,0 +1,41 @@
+---
+title: Test with the fake
+---
+
+import Example from '@site/src/components/Example';
+import code from '!!raw-loader!@site/../examples/testing/retitle.go';
+import test from '!!raw-loader!@site/../examples/testing/retitle_test.go';
+
+# Test with the fake
+
+Code that talks to SoundCloud is tested against
+`fake.NewSimpleClientset`, an in-memory `clientset.Interface`. No network,
+no token, no rate limits.
+
+## The code under test
+
+The one design rule is to **take `clientset.Interface`**, not `*clientset.Clientset`.
+That's what lets a test hand it the fake.
+
+<Example path="examples/testing/retitle.go" source={code} />
+
+## The test
+
+<Example path="examples/testing/retitle_test.go" source={test} />
+
+```bash
+go test ./examples/testing/
+```
+
+## Notes
+
+- **Seed by URN, look up by URN.** The fake keys tracks and playlists by
+  `URN`, so pass the URN where production code would pass the numeric ID.
+- **Assert on what was sent, not on what's stored.** `Data.TrackUpdateCalls`
+  records each `Update` payload by value. The stored track is mutated in
+  place, so it can't tell you whether your code sent a field or the field was
+  already there. The first test above relies on this to prove the update is partial.
+- **Don't assert on error text.** The fake's "not found" errors are close to
+  the real ones but not identical for every resource.
+
+See [Fake clientset](../reference/fake-clientset.md) for what it does and doesn't model.

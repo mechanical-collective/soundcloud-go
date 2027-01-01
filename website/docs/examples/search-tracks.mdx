@@ -1,0 +1,23 @@
+---
+title: Search tracks
+---
+
+import Example from '@site/src/components/Example';
+import source from '!!raw-loader!@site/../examples/search/main.go';
+
+# Search tracks
+
+Finds playable tracks by free text, genre and tempo, and prints a table.
+
+```bash
+go run ./examples/search -q "dub techno" -bpm-from 118 -bpm-to 124
+```
+
+<Example path="examples/search/main.go" source={source} />
+
+## Notes
+
+- Every filter on `ListOptions` is optional. Zero values aren't sent.
+- `Duration` is in **milliseconds**. The example converts it to a `time.Duration`.
+- To get the next page, call again with `Offset` advanced by `Limit`.
+  `NextHref` tells you there is one, but the client can't follow it yet.

@@ -1,0 +1,29 @@
+:root {
+  --ifm-color-primary: #e04b00;
+  --ifm-color-primary-dark: #ca4400;
+  --ifm-color-primary-darker: #be4000;
+  --ifm-color-primary-darkest: #9d3500;
+  --ifm-color-primary-light: #f65200;
+  --ifm-color-primary-lighter: #ff5a0b;
+  --ifm-color-primary-lightest: #ff7535;
+  --ifm-code-font-size: 92%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #ff7a3d;
+  --ifm-color-primary-dark: #ff6520;
+  --ifm-color-primary-darker: #ff5a11;
+  --ifm-color-primary-darkest: #e44500;
+  --ifm-color-primary-light: #ff8f5a;
+  --ifm-color-primary-lighter: #ff9a69;
+  --ifm-color-primary-lightest: #ffb995;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+/* Go source is tab-indented; browsers default tabs to 8 columns, which pushes
+   the embedded examples off the edge of the column. */
+pre,
+code {
+  tab-size: 4;
+}

@@ -1,0 +1,77 @@
+---
+sidebar_position: 2
+title: Quickstart
+---
+
+import Example from '@site/src/components/Example';
+import source from '!!raw-loader!@site/../examples/quickstart/main.go';
+
+# Quickstart
+
+This gets you from nothing to a program that signs in and lists your five most
+recent tracks.
+
+## 1. Register a SoundCloud app
+
+Create an app at [soundcloud.com/you/apps](https://soundcloud.com/you/apps) and
+note its **client ID** and **client secret**.
+
+Set its redirect URI to:
+
+```text
+http://localhost:8080/callback
+```
+
+That is where `auth.Login` listens for the browser to come back. To use a
+different URI, see [Authentication](./authentication.md#a-different-redirect-uri).
+
+## 2. Install
+
+The module needs Go 1.25 or later.
+
+```bash
+go get github.com/mechanical-collective/soundcloud-go@latest
+```
+
+## 3. Write the program
+
+<Example path="examples/quickstart/main.go" source={source} />
+
+There are three steps:
+
+1. **`auth.Login`** prints a SoundCloud URL, waits up to two minutes for you
+   to approve it in a browser, and exchanges the code it gets back for an
+   access token.
+2. **`clientset.NewForConfig`** builds a client that sends that token, plus
+   your client ID, on every request.
+3. **`client.SoundcloudV1()`** is how you reach every resource. Here you call
+   `Me()` for the signed-in account.
+
+## 4. Run it
+
+```bash
+export SOUNDCLOUD_CLIENT_ID=your-client-id
+export SOUNDCLOUD_CLIENT_SECRET=your-client-secret
+go run ./examples/quickstart   # from a clone of the repo
+```
+
+Open the URL it prints, approve access, and the terminal lists your tracks:
+
+```text
+Please open this URL to authenticate:
+https://secure.soundcloud.com/connect?client_id=...&redirect_uri=...&response_type=code
+Signed in.
+Found me: your-username
+Found 5 tracks:
+- Night Bus by your-username (URN: soundcloud:tracks:123456789)
+...
+```
+
+## Next
+
+- Signing in on every run gets old fast. [Keep a token fresh](./examples/keep-a-token-fresh.mdx)
+  stores it and refreshes it instead.
+- [Upload a track](./examples/upload-a-track.mdx) and
+  [Build an album](./examples/build-an-album.mdx) cover the write side.
+- [Test with the fake](./examples/test-with-the-fake.mdx) shows how to unit-test
+  code that uses the client.

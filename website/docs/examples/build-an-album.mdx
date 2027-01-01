@@ -1,0 +1,29 @@
+---
+title: Build an album
+---
+
+import Example from '@site/src/components/Example';
+import source from '!!raw-loader!@site/../examples/album/main.go';
+
+# Build an album
+
+Creates a private album and fills it with existing tracks in a given order.
+
+```bash
+go run ./examples/album -title "Late Returns" -release-date 2027-02-14 1234567 2345678 3456789
+```
+
+<Example path="examples/album/main.go" source={source} />
+
+## Notes
+
+- **`Albums()` sets the type for you.** Every write forces
+  `playlist_type=album` (sent as `playlist[set_type]`, the field SoundCloud
+  actually honours on write).
+- **`SetTracks` states the whole list**, so running it again with the same
+  IDs gives the same album. Prefer it to `AddTrack` in loops: `AddTrack` reads
+  and rewrites the list on every call.
+- **`ReleaseDate` is write-only.** The response comes back with
+  `ReleaseYear`, `ReleaseMonth` and `ReleaseDay` instead.
+
+See [Playlists and albums](../reference/playlists-and-albums.md).

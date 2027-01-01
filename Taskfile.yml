@@ -1,0 +1,156 @@
+version: "3"
+
+vars:
+  GOLANGCI_LINT_TIMEOUT: 5m
+
+tasks:
+  default:
+    desc: List all tasks
+    cmds:
+      - task --list
+    silent: true
+
+  # ── Go ───────────────────────────────────────────────────────────────────────
+
+  build:
+    desc: Compile every package, examples included
+    cmds:
+      - go build ./...
+
+  test:
+    desc: Run the unit tests (pass a filter with `task test -- -run TestFoo ./pkg/...`)
+    cmds:
+      - go test {{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}./...{{end}}
+
+  test:race:
+    desc: Run the unit tests with the race detector (what CI runs)
+    cmds:
+      - go test -race ./...
+
+  test:cover:
+    desc: Run the tests with coverage and write an HTML report
+    cmds:
+      - go test -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out | tail -1
+      - go tool cover -html=coverage.out -o coverage.html
+      - echo "coverage report → coverage.html"
+
+  vet:
+    desc: go vet
+    cmds:
+      - go vet ./...
+
+  lint:
+    desc: golangci-lint (version comes from flake.lock)
+    cmds:
+      - golangci-lint run --timeout={{.GOLANGCI_LINT_TIMEOUT}} ./...
+
+  fmt:
+    desc: Format all Go code
+    cmds:
+      - gofmt -w .
+
+  fmt:check:
+    desc: Fail if any Go file is not gofmt-ed
+    cmds:
+      - |
+        unformatted="$(gofmt -l .)"
+        if [ -n "$unformatted" ]; then
+          echo "not gofmt-ed:"; echo "$unformatted"; exit 1
+        fi
+    silent: true
+
+  tidy:
+    desc: go mod tidy
+    cmds:
+      - go mod tidy
+
+  tidy:check:
+    desc: Fail if go.mod or go.sum is not tidy
+    cmds:
+      - go mod tidy -diff
+
+  example:
+    desc: "Run an example program, e.g. `task example -- search -q techno`"
+    cmds:
+      - |
+        set -- {{.CLI_ARGS}}
+        if [ $# -eq 0 ]; then
+          echo "usage: task example -- NAME [ARGS...]"; echo; echo "examples:"
+          # Only directories holding a main package are runnable.
+          grep -l '^package main' examples/*/*.go | xargs -n1 dirname | xargs -n1 basename | sort -u | sed 's/^/  /'
+          exit 2
+        fi
+        name="$1"; shift
+        go run "./examples/$name" "$@"
+    silent: true
+
+  # ── Docs ─────────────────────────────────────────────────────────────────────
+
+  docs:install:
+    desc: Install the docs site's dependencies
+    dir: website
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci
+
+  docs:start:
+    desc: Run the docs site with live reload on http://localhost:3000/soundcloud-go/
+    dir: website
+    deps: [docs:install]
+    cmds:
+      - npm start -- --no-open
+
+  docs:build:
+    desc: Build the docs site (fails on broken links)
+    dir: website
+    deps: [docs:install]
+    cmds:
+      - npm run build
+
+  docs:typecheck:
+    desc: Type-check the docs site's TypeScript
+    dir: website
+    deps: [docs:install]
+    cmds:
+      - npm run typecheck
+
+  docs:serve:
+    desc: Serve the last docs build locally
+    dir: website
+    deps: [docs:build]
+    cmds:
+      - npm run serve -- --no-open
+
+  # ── Aggregates (what CI runs) ────────────────────────────────────────────────
+
+  check:
+    desc: Everything CI checks. Run before pushing.
+    cmds:
+      - task: ci:go
+      - task: lint
+      - task: ci:docs
+
+  ci:go:
+    desc: "CI: formatting, tidiness, vet, build, race tests"
+    cmds:
+      - task: fmt:check
+      - task: tidy:check
+      - task: vet
+      - task: build
+      - task: test:race
+
+  ci:docs:
+    desc: "CI: type-check and build the docs"
+    cmds:
+      - task: docs:typecheck
+      - task: docs:build
+
+  clean:
+    desc: Remove build and coverage artefacts
+    cmds:
+      - rm -rf coverage.out coverage.html website/build website/.docusaurus
