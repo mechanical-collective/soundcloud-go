@@ -1,0 +1,54 @@
+/**
+ * Copyright (c) Facebook, Inc. and its affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+.menuExternalLink {
+  align-items: center;
+}
+
+.linkLabel {
+  overflow: hidden;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The active page's headings, nested under its sidebar link. Indented with a
+   left rule so they read as part of that page, not as sibling pages. */
+.pageHeadings {
+  margin: 0.25rem 0 0.5rem 0.75rem;
+  padding: 0 0 0 0.5rem;
+  border-left: 1px solid var(--ifm-toc-border-color);
+  font-size: 0.875rem;
+}
+
+.pageHeadings :global(ul) {
+  padding-left: 0.75rem;
+}
+
+.pageHeadings :global(li) {
+  margin: 0.15rem 0;
+}
+
+.pageHeadingLink {
+  display: block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.25rem;
+  color: var(--ifm-toc-link-color);
+  line-height: 1.35;
+}
+
+.pageHeadingLink:hover {
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+.pageHeadingLinkActive,
+.pageHeadingLinkActive:hover {
+  color: var(--ifm-color-primary);
+  font-weight: var(--ifm-font-weight-semibold);
+}
